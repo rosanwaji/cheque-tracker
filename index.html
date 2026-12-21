@@ -860,5 +860,73 @@
         reader.readAsText(file);
     }
 </script>
+    <!-- Firebase Realtime Sync & Storage (5 Users) -->
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDclXSKAG09505TUVDNwwhUToj_8pakk1po",
+    authDomain: "https://firebaseapp.com",
+    projectId: "cheque-tracker-27f0a",
+    storageBucket: "cheque-tracker-27f0a.firebasestorage.app",
+    messagingSenderId: "111228770453",
+    appId: "1:111228770453:web:6098332e8e65ef19c1e39c"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const sharedDocRef = doc(db, "cheque_tracker_data", "shared_records");
+
+  let isSyncingFromCloud = false;
+
+  // 1. Firebase වෙතින් අලුත් දත්ත සජීවීව (Real-time) ලබා ගැනීම
+  onSnapshot(sharedDocRef, (docSnap) => {
+    if (docSnap.exists()) {
+      const cloudData = docSnap.data();
+      let updated = false;
+      isSyncingFromCloud = true;
+
+      for (const [key, value] of Object.entries(cloudData)) {
+        if (localStorage.getItem(key) !== value) {
+          localStorage.setItem(key, value);
+          updated = true;
+        }
+      }
+
+      isSyncingFromCloud = false;
+
+      // අලුත් දත්ත ලැබුණු විට තිරය යාවත්කාලීන කිරීම
+      if (updated) {
+        if (typeof renderAll === "function") {
+          renderAll();
+        } else {
+          location.reload();
+        }
+      }
+    }
+  });
+
+  // 2. දුරකථනයේ/පරිගණකයේ Save කරන සෑම දත්තයක්ම Firebase වෙත යැවීම
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, value) {
+    originalSetItem.apply(this, arguments);
+    
+    // PIN අගුළු තත්ත්වය හැර අනෙක් සියලුම චෙක්පත් දත්ත සහ සැකසුම් Cloud වෙත යවයි
+    if (!isSyncingFromCloud && !key.toLowerCase().includes("unlock") && !key.toLowerCase().includes("session")) {
+      const allData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k.toLowerCase().includes("unlock") && !k.toLowerCase().includes("session")) {
+          allData[k] = localStorage.getItem(k);
+        }
+      }
+      setDoc(sharedDocRef, allData, { merge: true }).catch((err) => {
+        console.error("Firebase Sync Error:", err);
+      });
+    }
+  };
+</script>
+
 </body>
 </html>
