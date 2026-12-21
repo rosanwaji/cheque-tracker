@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cheque-tracker-v12-cache-v1';
+const CACHE_NAME = 'cheque-tracker-v14-firebase';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,10 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.url.includes('googleapis.com') || e.request.url.includes('gstatic.com') || e.request.url.includes('firebase')) {
+    return;
+  }
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
+    fetch(e.request).catch(() => caches.match(e.request))
   );
 });
