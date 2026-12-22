@@ -1480,5 +1480,10 @@
     }
   });
 </script>
+<script>
+const _s = sessionStorage.getItem('chq_active_user');
+if (_s) { try { currentUser = JSON.parse(_s); document.getElementById('pin-screen').style.display = 'none'; initApp(); resetIdleTimer(); } catch(e) {} }
+</script>
+
 </body>
 </html>
