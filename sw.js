@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cheque-tracker-v22-firebase';
+const CACHE_NAME = 'cheque-tracker-v23-firebase';
 const ASSETS = [
   './',
   './index.html',
