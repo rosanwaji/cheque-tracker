@@ -1,6 +1,6 @@
 {
-  "name": "Issued Cheques Tracker v12",
-  "short_name": "ChequeTracker",
+  "name": "Rohana Traders Cheque Tracker",
+  "short_name": "Rohana Cheques",
   "description": "දෛනික චෙක්පත් පාලනය (Daily Action Edition)",
   "start_url": "./index.html",
   "display": "standalone",
